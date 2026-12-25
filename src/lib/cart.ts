@@ -59,10 +59,18 @@ export function sanitizeCart(value: unknown): CartItem[] {
   return value.reduce<CartItem[]>((items, line: Partial<CartItem> | null) => {
     if (!line) return items;
     const { productId, slug, name, image, price, size, color, quantity } = line;
-    const texts = [productId, slug, name, image, size, color];
-    if (!texts.every((text) => typeof text === "string")) return items;
-    if (!Number.isFinite(price) || price! < 0 || !Number.isFinite(quantity)) return items;
-    const item = { productId, slug, name, image, price, size, color } as NewCartItem;
-    return addItem(items, item, quantity!);
+    if (
+      typeof productId !== "string" ||
+      typeof slug !== "string" ||
+      typeof name !== "string" ||
+      typeof image !== "string" ||
+      typeof size !== "string" ||
+      typeof color !== "string"
+    )
+      return items;
+    if (typeof price !== "number" || !Number.isFinite(price) || price < 0) return items;
+    if (typeof quantity !== "number" || !Number.isFinite(quantity)) return items;
+    const item: NewCartItem = { productId, slug, name, image, price, size, color };
+    return addItem(items, item, quantity);
   }, []);
 }

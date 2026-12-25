@@ -147,10 +147,10 @@ describe("review fixes", () => {
     type(/Họ tên/, "Nguyễn An");
     type(/Số điện thoại/, "0901234567");
     type(/Địa chỉ/, "12 Phố Huế, Hà Nội");
-    const original = Storage.prototype.setItem;
+    const original = Storage.prototype.setItem.bind(localStorage);
     const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (key, value) {
       if (key === "menstyle:orders") throw new Error("quota");
-      original.call(localStorage, key, value);
+      original(key, value);
     });
     click("Xác nhận đặt hàng");
     expect(screen.getByRole("alert")).toHaveTextContent("Không lưu được");

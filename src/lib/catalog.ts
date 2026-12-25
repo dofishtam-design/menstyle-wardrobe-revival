@@ -69,7 +69,7 @@ export function filterProducts(items: Product[], search: ProductSearch): Product
     return true;
   });
 
-  return filtered.sort((a, b) => {
+  return filtered.toSorted((a, b) => {
     if (search.sort === "gia-tang") return a.price - b.price;
     if (search.sort === "gia-giam") return b.price - a.price;
     return b.releasedAt.localeCompare(a.releasedAt);

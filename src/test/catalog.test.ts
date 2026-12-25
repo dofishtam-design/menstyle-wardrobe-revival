@@ -63,12 +63,12 @@ describe("danh sách sản phẩm", () => {
   it("sắp xếp theo giá tăng dần và giảm dần", () => {
     const up = filterProducts(products, { sort: "gia-tang" }).map((product) => product.price);
     const down = filterProducts(products, { sort: "gia-giam" }).map((product) => product.price);
-    expect(up).toEqual([...up].sort((a, b) => a - b));
-    expect(down).toEqual([...down].sort((a, b) => b - a));
+    expect(up).toEqual(up.toSorted((a, b) => a - b));
+    expect(down).toEqual(down.toSorted((a, b) => b - a));
   });
 
   it("mặc định sắp xếp sản phẩm mới nhất trước", () => {
     const dates = filterProducts(products, {}).map((product) => product.releasedAt);
-    expect(dates).toEqual([...dates].sort().reverse());
+    expect(dates).toEqual(dates.toSorted().toReversed());
   });
 });

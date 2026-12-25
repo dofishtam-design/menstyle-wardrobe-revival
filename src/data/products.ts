@@ -385,7 +385,7 @@ export const bestSellers = products.filter((product) => product.isBestSeller);
 
 export const newArrivals = [...products]
   .filter((product) => product.isNew)
-  .sort((a, b) => b.releasedAt.localeCompare(a.releasedAt));
+  .toSorted((a, b) => b.releasedAt.localeCompare(a.releasedAt));
 
 /** Mọi kích thước có trong cửa hàng, theo thứ tự hiển thị ở bộ lọc. */
 export const allSizes = [...CLOTHING_SIZES, ...SHOE_SIZES, "Free size"];

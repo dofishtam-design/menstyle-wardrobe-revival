@@ -55,42 +55,53 @@ export function createOrder(customer: Customer, items: CartItem[]): Order {
 
 const ORDERS_KEY = "menstyle:orders";
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function textOr(value: unknown, fallback = "Chưa có"): string {
+  return typeof value === "string" && value.trim() ? value : fallback;
+}
+
+/** Đọc một đơn hàng từ localStorage; trả về mảng rỗng nếu dữ liệu hỏng. */
+function readOrder(value: unknown): Order[] {
+  if (!isRecord(value)) return [];
+  const items = sanitizeCart(value["items"]);
+  const id = value["id"];
+  const createdAt = value["createdAt"];
+  const customer = value["customer"];
+  const total = value["total"];
+  const fee = value["shippingFee"];
+  if (typeof id !== "string" || typeof createdAt !== "string") return [];
+  if (Number.isNaN(Date.parse(createdAt))) return [];
+  if (!isRecord(customer) || typeof customer["name"] !== "string") return [];
+  if (typeof total !== "number" || !Number.isFinite(total) || items.length === 0) return [];
+  return [
+    {
+      id,
+      createdAt,
+      total,
+      items,
+      shippingFee: typeof fee === "number" && Number.isFinite(fee) ? fee : 0,
+      status: textOr(value["status"], "Đã tiếp nhận"),
+      customer: {
+        name: textOr(customer["name"]),
+        phone: textOr(customer["phone"]),
+        address: textOr(customer["address"]),
+        note: textOr(customer["note"], ""),
+      },
+    },
+  ];
+}
+
 export function loadOrders(): Order[] {
   if (typeof window === "undefined") return [];
   try {
     const raw = window.localStorage.getItem(ORDERS_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(parsed)) return [];
-    return (parsed as Partial<Order>[]).flatMap((order) => {
-      const items = sanitizeCart(order?.items);
-      const valid =
-        typeof order?.id === "string" &&
-        typeof order.createdAt === "string" &&
-        !Number.isNaN(Date.parse(order.createdAt)) &&
-        typeof order.customer?.name === "string" &&
-        Number.isFinite(order.total) &&
-        items.length > 0;
-      if (!valid) return [];
-      const text = (value: unknown, fallback = "Chưa có") =>
-        typeof value === "string" && value.trim() ? value : fallback;
-      const { name, phone, address, note } = order.customer!;
-      return [
-        {
-          id: order.id!,
-          createdAt: order.createdAt!,
-          total: order.total!,
-          items,
-          shippingFee: Number.isFinite(order.shippingFee) ? order.shippingFee! : 0,
-          status: text(order.status, "Đã tiếp nhận"),
-          customer: {
-            name: text(name),
-            phone: text(phone),
-            address: text(address),
-            note: text(note, ""),
-          },
-        },
-      ];
-    });
+    const list: unknown[] = parsed;
+    return list.flatMap(readOrder);
   } catch {
     return [];
   }
