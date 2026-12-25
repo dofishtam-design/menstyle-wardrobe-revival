@@ -31,6 +31,35 @@ describe("danh sách sản phẩm", () => {
     expect(result.map((product) => product.slug)).toContain("ao-so-mi-oxford-trang");
   });
 
+  it.each([
+    ["áo", "ao"],
+    ["quần", "quan"],
+    ["giày", "giay"],
+    ["phụ kiện", "phu-kien"],
+  ])("tìm \"%s\" chỉ trả về sản phẩm thuộc danh mục %s", (q, category) => {
+    const result = filterProducts(products, { q });
+    const expected = products.filter((product) => product.category === category);
+    expect(result).toHaveLength(expected.length);
+    expect(result.every((product) => product.category === category)).toBe(true);
+  });
+
+  it("tìm \"áo\" không trả về giày", () => {
+    const result = filterProducts(products, { q: "áo" });
+    expect(result.some((product) => product.category === "giay")).toBe(false);
+  });
+
+  it("tìm theo tên sản phẩm với nhiều từ khóa", () => {
+    const result = filterProducts(products, { q: "sneaker trắng" });
+    expect(result.map((product) => product.slug)).toEqual(["giay-sneaker-da-trang"]);
+  });
+
+  it("tìm kiếm vẫn kết hợp được với bộ lọc danh mục", () => {
+    expect(filterProducts(products, { q: "áo", category: "giay" })).toHaveLength(0);
+    const result = filterProducts(products, { q: "da", category: "giay" });
+    expect(result.length).toBeGreaterThan(0);
+    expect(result.every((product) => product.category === "giay")).toBe(true);
+  });
+
   it("sắp xếp theo giá tăng dần và giảm dần", () => {
     const up = filterProducts(products, { sort: "gia-tang" }).map((product) => product.price);
     const down = filterProducts(products, { sort: "gia-giam" }).map((product) => product.price);

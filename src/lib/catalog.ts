@@ -1,4 +1,4 @@
-import type { Product } from "@/data/products";
+import { getCategory, type Product } from "@/data/products";
 import { normalizeText } from "@/lib/format";
 
 /** Trạng thái lọc của trang danh sách sản phẩm, lưu trên URL. */
@@ -41,18 +41,31 @@ export function mergeSearch(current: ProductSearch, patch: ProductSearchPatch): 
   return next;
 }
 
+/** Tách chuỗi thành các từ đã bỏ dấu và viết thường. */
+function toWords(value: string): string[] {
+  return normalizeText(value)
+    .split(/[^a-z0-9]+/)
+    .filter((word) => word !== "");
+}
+
+/**
+ * Tìm theo tên sản phẩm và tên danh mục: mỗi từ khóa phải là phần đầu của một từ.
+ * Không khớp giữa từ, nên "áo" không khớp "cao su" hay "bảo quản".
+ */
+function matchesTerms(product: Product, terms: string[]): boolean {
+  const words = toWords(`${product.name} ${getCategory(product.category)?.name ?? ""}`);
+  return terms.every((term) => words.some((word) => word.startsWith(term)));
+}
+
 export function filterProducts(items: Product[], search: ProductSearch): Product[] {
-  const query = search.q ? normalizeText(search.q) : "";
+  const terms = search.q ? toWords(search.q) : [];
   const range = PRICE_RANGES.find((item) => item.id === search.price);
 
   const filtered = items.filter((product) => {
     if (search.category && product.category !== search.category) return false;
     if (search.size && !product.sizes.includes(search.size)) return false;
     if (range && !range.matches(product.price)) return false;
-    if (query) {
-      const haystack = normalizeText(`${product.name} ${product.summary} ${product.material}`);
-      if (!haystack.includes(query)) return false;
-    }
+    if (terms.length > 0 && !matchesTerms(product, terms)) return false;
     return true;
   });
 
