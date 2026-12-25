@@ -1,0 +1,89 @@
+{
+  "source": "code-archive (menstyle-final.zip) — Lovable TanStack Start project, storefront MENSTYLE",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "src/, public/, config files (TanStack Start, React 19, Tailwind 4, shadcn)",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "schema",
+      "source": "none — no database; catalog is static in src/data/products.ts",
+      "outcome": "not applicable",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "records",
+      "source": "none — cart and demo orders live in the visitor's browser storage",
+      "outcome": "preserve as is",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "auth identities",
+      "source": "none — account page is an explicit no-sign-in demo",
+      "outcome": "not applicable",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "authorization",
+      "source": "none",
+      "outcome": "not applicable",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "18 image pointers in src/assets/*.asset.json owned by another Lovable project",
+      "outcome": "migrated: 18 images re-uploaded as assets of this project",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "external providers",
+      "source": "none detected (no payments, email, AI, analytics)",
+      "outcome": "not applicable",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "public endpoints / callbacks / webhooks",
+      "source": "none (no server routes or server functions)",
+      "outcome": "not applicable",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "schedules",
+      "source": "none",
+      "outcome": "not applicable",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "secrets",
+      "source": "no environment variables referenced",
+      "outcome": "not applicable",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "cutover",
+      "source": "none — no external callers or dashboards",
+      "outcome": "not applicable",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "verification",
+      "source": "build, tests (src/test), routes /, /products, /products/$slug, /cart, /checkout, /account",
+      "outcome": "build OK, 26 tests pass, add-to-cart → checkout → order history exercised in browser",
+      "status": "verified",
+      "next_action": null
+    }
+  ]
+}
